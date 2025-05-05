@@ -61,7 +61,7 @@ const InventoryPage = () => {
                       <TableCell>
                         <Badge variant={
                           item.status === "In Stock" ? "default" : 
-                          item.status === "Low Stock" ? "warning" : 
+                          item.status === "Low Stock" ? "secondary" : 
                           "destructive"
                         }>
                           {item.status}
