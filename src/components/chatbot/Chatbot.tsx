@@ -1,11 +1,12 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Send, Bot, User, Brain, Sparkles } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface Message {
   id: number;
@@ -15,55 +16,6 @@ interface Message {
   confidence?: number;
   intent?: string;
 }
-
-// NLP model simulation using keyword extraction and intent classification
-const mlModel = {
-  // Extract keywords from user input
-  extractKeywords: (input: string): string[] => {
-    const keywords = [
-      "inventory", "stock", "warehouse", "supplier", "vendors", 
-      "forecast", "predict", "ml", "analytics", "report",
-      "festival", "seasonal", "diwali", "sales", "hello", "hi"
-    ];
-    
-    return keywords.filter(keyword => 
-      input.toLowerCase().includes(keyword.toLowerCase())
-    );
-  },
-  
-  // Classify intent based on keywords
-  classifyIntent: (keywords: string[]): { intent: string; confidence: number } => {
-    const intents = {
-      "greeting": ["hello", "hi"],
-      "inventory_query": ["inventory", "stock", "warehouse"],
-      "supplier_query": ["supplier", "vendors"],
-      "forecast_query": ["forecast", "predict", "ml"],
-      "analytics_query": ["analytics", "report"],
-      "seasonal_query": ["festival", "seasonal", "diwali", "sales"]
-    };
-    
-    let maxConfidence = 0;
-    let classifiedIntent = "unknown";
-    
-    // Calculate confidence for each intent based on keyword matches
-    Object.entries(intents).forEach(([intent, intentKeywords]) => {
-      const matches = intentKeywords.filter(k => keywords.includes(k)).length;
-      const intentConfidence = keywords.length > 0 ? matches / keywords.length : 0;
-      
-      if (intentConfidence > maxConfidence) {
-        maxConfidence = intentConfidence;
-        classifiedIntent = intent;
-      }
-    });
-    
-    // Boost confidence if there are strong signals
-    if (maxConfidence > 0 && maxConfidence < 0.8 && keywords.length > 0) {
-      maxConfidence += 0.1; // Boost confidence slightly
-    }
-    
-    return { intent: classifiedIntent, confidence: maxConfidence };
-  }
-};
 
 // Knowledge base for responses with context awareness
 const knowledgeBase = {
@@ -97,10 +49,110 @@ const knowledgeBase = {
   ]
 };
 
-// Select a response based on intent and previous context
+// Improved ML model with more structured approach
+const mlModel = {
+  // Enhanced keyword extraction with weighted relevance
+  extractKeywords: (input: string): { keyword: string; relevance: number }[] => {
+    const text = input.toLowerCase();
+    const keywordDictionary = {
+      // Inventory related terms
+      "inventory": ["inventory", "stock", "items", "products", "goods", "supply", "store", "warehouse"],
+      "low_stock": ["low", "insufficient", "running out", "restock", "replenish"],
+      
+      // Supplier related terms
+      "supplier": ["supplier", "vendor", "manufacturer", "distributor", "partner", "supply chain"],
+      "supplier_performance": ["performance", "metrics", "rating", "evaluation", "quality", "delivery"],
+      
+      // Forecasting and ML related terms
+      "forecast": ["forecast", "predict", "projection", "trend", "future", "anticipate", "expect"],
+      "ml": ["ml", "machine learning", "ai", "algorithm", "model", "prediction", "analysis"],
+      
+      // Analytics related terms
+      "analytics": ["analytics", "report", "data", "insights", "statistics", "numbers", "metrics", "kpi"],
+      
+      // Seasonal related terms
+      "seasonal": ["seasonal", "festival", "holiday", "diwali", "christmas", "event", "occasion"],
+      
+      // General terms
+      "greeting": ["hello", "hi", "greetings", "hey", "good morning", "good afternoon", "good evening"],
+    };
+    
+    const results: { keyword: string; relevance: number }[] = [];
+    
+    // Check each category against input
+    Object.entries(keywordDictionary).forEach(([category, synonyms]) => {
+      // Calculate how many synonyms are found in the input
+      const matches = synonyms.filter(word => text.includes(word));
+      if (matches.length > 0) {
+        // Calculate relevance based on number of matches
+        const relevance = Math.min(1.0, matches.length / Math.max(1, synonyms.length * 0.5));
+        results.push({ keyword: category, relevance });
+      }
+    });
+    
+    return results.sort((a, b) => b.relevance - a.relevance);
+  },
+  
+  // Enhanced intent classification using the extracted keywords
+  classifyIntent: (keywordsWithRelevance: { keyword: string; relevance: number }[]): { intent: string; confidence: number } => {
+    if (keywordsWithRelevance.length === 0) {
+      return { intent: "unknown", confidence: 0.2 };
+    }
+    
+    // Intent mappings with associated keyword categories
+    const intentMappings = {
+      "greeting": ["greeting"],
+      "inventory_query": ["inventory", "low_stock"],
+      "supplier_query": ["supplier", "supplier_performance"],
+      "forecast_query": ["forecast", "ml"],
+      "analytics_query": ["analytics"],
+      "seasonal_query": ["seasonal"]
+    };
+    
+    // Calculate highest confidence intent
+    let highestConfidence = 0;
+    let classifiedIntent = "unknown";
+    
+    Object.entries(intentMappings).forEach(([intent, relatedKeywords]) => {
+      // Get all matching keywords for this intent
+      const matchingKeywords = keywordsWithRelevance.filter(k => 
+        relatedKeywords.includes(k.keyword));
+      
+      if (matchingKeywords.length > 0) {
+        // Calculate confidence as average of relevances
+        const intentConfidence = matchingKeywords.reduce(
+          (sum, k) => sum + k.relevance, 0) / matchingKeywords.length;
+        
+        // Apply additional context weighting
+        const adjustedConfidence = intentConfidence * (0.8 + (matchingKeywords.length / relatedKeywords.length) * 0.2);
+        
+        if (adjustedConfidence > highestConfidence) {
+          highestConfidence = adjustedConfidence;
+          classifiedIntent = intent;
+        }
+      }
+    });
+    
+    return { 
+      intent: classifiedIntent, 
+      confidence: Math.min(1.0, highestConfidence) // Ensure confidence is max 1.0
+    };
+  }
+};
+
+// More robust bot response generation with context awareness
 const getBotResponse = (message: string, previousMessages: Message[]): { text: string; intent: string; confidence: number } => {
-  const keywords = mlModel.extractKeywords(message);
-  const { intent, confidence } = mlModel.classifyIntent(keywords);
+  // Extract keywords with relevance
+  const extractedKeywords = mlModel.extractKeywords(message);
+  
+  // Log for debugging
+  console.log("Extracted keywords:", extractedKeywords);
+  
+  // Classify intent
+  const { intent, confidence } = mlModel.classifyIntent(extractedKeywords);
+  
+  // Log for debugging
+  console.log("Classified intent:", intent, "with confidence:", confidence);
   
   // Check context from previous messages for better responses
   let contextualIntent = intent;
@@ -118,7 +170,7 @@ const getBotResponse = (message: string, previousMessages: Message[]): { text: s
   }
   
   // Select response from knowledge base
-  const responses = knowledgeBase[contextualIntent] || knowledgeBase.unknown;
+  const responses = knowledgeBase[contextualIntent as keyof typeof knowledgeBase] || knowledgeBase.unknown;
   const responseIndex = Math.floor(Math.random() * responses.length);
   
   return { 
@@ -141,6 +193,14 @@ const Chatbot = () => {
   ]);
   const [inputMessage, setInputMessage] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const { toast } = useToast();
+  
+  // Auto-scroll to bottom when new messages arrive
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const handleSendMessage = () => {
     if (!inputMessage.trim()) return;
@@ -159,19 +219,38 @@ const Chatbot = () => {
 
     // Simulate ML processing with delay
     setTimeout(() => {
-      const { text, intent, confidence } = getBotResponse(inputMessage, messages);
-      
-      const botResponse: Message = {
-        id: messages.length + 2,
-        text,
-        sender: "bot",
-        timestamp: new Date(),
-        confidence,
-        intent
-      };
-      
-      setMessages((prev) => [...prev, botResponse]);
-      setIsProcessing(false);
+      try {
+        const { text, intent, confidence } = getBotResponse(inputMessage, messages);
+        
+        const botResponse: Message = {
+          id: messages.length + 2,
+          text,
+          sender: "bot",
+          timestamp: new Date(),
+          confidence,
+          intent
+        };
+        
+        setMessages((prev) => [...prev, botResponse]);
+        
+        // If confidence is low, notify user
+        if (confidence < 0.4) {
+          toast({
+            title: "Low confidence response",
+            description: "The AI is not very confident about this answer.",
+            variant: "default"
+          });
+        }
+      } catch (error) {
+        console.error("Error in chatbot response:", error);
+        toast({
+          title: "Error processing request",
+          description: "Something went wrong with the ML processing. Please try again.",
+          variant: "destructive"
+        });
+      } finally {
+        setIsProcessing(false);
+      }
     }, 1200); // Slightly longer delay to simulate ML processing
   };
 
@@ -180,13 +259,6 @@ const Chatbot = () => {
       handleSendMessage();
     }
   };
-
-  // Auto-scroll to bottom when new messages arrive
-  const messagesEndRef = React.useRef<HTMLDivElement>(null);
-  
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
   return (
     <Card className="w-full h-[calc(100vh-120px)]">
@@ -227,8 +299,9 @@ const Chatbot = () => {
                   
                   {message.sender === "bot" && message.confidence !== undefined && (
                     <span className="text-xs ml-1 opacity-60">
-                      {message.confidence > 0.8 && <Sparkles className="inline h-2 w-2 ml-1" />}
-                      {message.confidence > 0.5 ? "High confidence" : "Medium confidence"}
+                      {message.confidence > 0.7 && <Sparkles className="inline h-2 w-2 ml-1" />}
+                      {message.confidence > 0.6 ? "High confidence" : 
+                       message.confidence > 0.4 ? "Medium confidence" : "Low confidence"}
                     </span>
                   )}
                 </div>
@@ -252,7 +325,12 @@ const Chatbot = () => {
             className="flex-1"
             disabled={isProcessing}
           />
-          <Button onClick={handleSendMessage} size="icon" disabled={isProcessing}>
+          <Button 
+            onClick={handleSendMessage} 
+            size="icon" 
+            disabled={isProcessing}
+            aria-label="Send message"
+          >
             <Send className="h-4 w-4" />
           </Button>
         </div>
