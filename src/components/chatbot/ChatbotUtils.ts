@@ -169,10 +169,13 @@ export const mlModel = {
   
   // Enhanced intent classification using the extracted keywords with context awareness
   classifyIntent: (
-    keywordsWithRelevance: { keyword: string; relevance: number }[], 
-    previousIntents: string[],
+    input: string,
+    previousIntents: string[] = [],
     conversationContext?: { recentIntents: string[]; topics: string[]; currentFocus?: string }
   ): { intent: string; confidence: number } => {
+    // Extract keywords with relevance from the input text
+    const keywordsWithRelevance = mlModel.extractKeywords(input);
+    
     if (keywordsWithRelevance.length === 0) {
       // If no keywords, check if this is a follow-up question
       if (conversationContext && conversationContext.currentFocus) {

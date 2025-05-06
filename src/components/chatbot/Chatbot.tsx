@@ -157,10 +157,9 @@ const Chatbot = () => {
       // Extract topics based on keywords in recent messages
       const allMessageText = messages.slice(-10).map(msg => msg.text).join(" ");
       
-      // Fix the function call by adding the two required additional parameters:
-      // - A relevance threshold (e.g., 0.3) 
-      // - Maximum number of keywords to extract (e.g., 10)
-      const extractedKeywords = mlModel.extractKeywords(allMessageText, 0.3, 10);
+      // Fix: Use extractKeywords with consistent arguments
+      // Looking at the implementation in ChatbotUtils.ts, it expects just one argument
+      const extractedKeywords = mlModel.extractKeywords(allMessageText);
       
       // Enhanced keyword extraction with better weighting
       const topics = extractedKeywords
