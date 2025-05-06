@@ -18,6 +18,13 @@ interface Message {
   intent?: string;
 }
 
+interface ConversationContext {
+  recentIntents: string[];
+  topics: string[];
+  sentimentScore: number;
+  currentFocus?: string;
+}
+
 const Chatbot = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -31,6 +38,11 @@ const Chatbot = () => {
   ]);
   const [inputMessage, setInputMessage] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [conversationContext, setConversationContext] = useState<ConversationContext>({
+    recentIntents: ["greeting"],
+    topics: [],
+    sentimentScore: 0.5,
+  });
   const { toast } = useToast();
   
   // Auto-scroll to bottom when new messages arrive
@@ -38,6 +50,33 @@ const Chatbot = () => {
   
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // Update conversation context when messages change
+  useEffect(() => {
+    if (messages.length > 1) {
+      // Extract recent intents (last 5 bot messages with intents)
+      const recentIntents = messages
+        .filter(msg => msg.sender === "bot" && msg.intent)
+        .slice(-5)
+        .map(msg => msg.intent as string);
+      
+      // Extract topics based on keywords in recent messages
+      const allMessageText = messages.slice(-10).map(msg => msg.text).join(" ");
+      const extractedKeywords = mlModel.extractKeywords(allMessageText);
+      const topics = extractedKeywords
+        .filter(k => k.relevance > 0.6)
+        .slice(0, 5)
+        .map(k => k.keyword);
+      
+      // Update conversation context
+      setConversationContext(prev => ({
+        ...prev,
+        recentIntents,
+        topics,
+        currentFocus: recentIntents[recentIntents.length - 1],
+      }));
+    }
   }, [messages]);
 
   const handleSendMessage = () => {
@@ -65,10 +104,11 @@ const Chatbot = () => {
     // Simulate ML processing with delay
     setTimeout(() => {
       try {
-        // Use enhanced ML model for response generation
+        // Use enhanced ML model for response generation with conversation context
         const { text, intent, confidence } = mlModel.generateResponse(
           inputMessage, 
-          messageHistory
+          messageHistory,
+          conversationContext
         );
         
         const botResponse: Message = {
@@ -81,6 +121,13 @@ const Chatbot = () => {
         };
         
         setMessages((prev) => [...prev, botResponse]);
+        
+        // Update conversation context
+        setConversationContext(prev => ({
+          ...prev,
+          recentIntents: [...prev.recentIntents.slice(-4), intent],
+          currentFocus: intent,
+        }));
         
         // If confidence is low, notify user
         if (confidence < 0.4) {

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -63,6 +62,11 @@ const Dashboard = () => {
   
   const handleNavigateToChatbot = () => {
     navigate("/chatbot");
+    setIsAnalyticsDialogOpen(false);
+  };
+  
+  const handleNavigateToMLInsights = () => {
+    navigate("/ml-insights");
     setIsAnalyticsDialogOpen(false);
   };
 
@@ -498,7 +502,7 @@ const Dashboard = () => {
                 Close
               </Button>
               <div className="space-x-2">
-                <Button variant="outline" onClick={() => navigate("/ml-insights")}>
+                <Button variant="outline" onClick={handleNavigateToMLInsights}>
                   ML Insights
                 </Button>
                 <Button onClick={handleNavigateToChatbot}>
