@@ -225,8 +225,8 @@ export const mlModel = {
     
     // Handle short follow-up questions by maintaining conversation context
     if (classifiedIntent === "unknown" && conversationContext && conversationContext.currentFocus) {
-      const inputLength = keywordsWithRelevance.reduce((sum, k) => sum + k.keyword.length, 0);
-      if (inputLength < 15) { // Short input likely means follow-up
+      const inputLength = input.split(/\s+/).length;
+      if (inputLength < 5) { // Short input likely means follow-up
         return { intent: "follow_up", confidence: 0.6 };
       }
     }
@@ -243,20 +243,14 @@ export const mlModel = {
     previousMessages: Array<{text: string; intent?: string; sender: string}>,
     conversationContext?: { recentIntents: string[]; topics: string[]; currentFocus?: string }
   ): { text: string; intent: string; confidence: number } => {
-    // Extract keywords with relevance
-    const extractedKeywords = mlModel.extractKeywords(message);
-    
-    // Log for debugging
-    console.log("Extracted keywords:", extractedKeywords);
-    
-    // Get previous intents for context
+    // Extract previous intents for context
     const previousIntents = previousMessages
       .filter(msg => msg.sender === "bot" && msg.intent)
       .map(msg => msg.intent || "");
     
     // Classify intent with context awareness
     const { intent, confidence } = mlModel.classifyIntent(
-      extractedKeywords, 
+      message, 
       previousIntents,
       conversationContext
     );

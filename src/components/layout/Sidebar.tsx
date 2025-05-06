@@ -1,148 +1,139 @@
 
-import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  Settings, 
-  ShoppingCart, 
-  BarChart, 
-  Package, 
-  Warehouse, 
-  Users, 
-  MessageCircle
+import {
+  Banknote,
+  BarChart3,
+  Brain,
+  CircuitBoard,
+  Cpu,
+  Home,
+  LineChart,
+  Package,
+  Settings,
+  Store,
+  Truck,
+  Warehouse,
+  Bot,
+  ChevronRight,
+  TrendingUp
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useMobile } from "@/hooks/use-mobile";
 
-type SidebarProps = {
-  children: React.ReactNode;
+interface NavItemProps {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  isActive?: boolean;
+}
+
+const NavItem = ({ href, label, icon, isActive }: NavItemProps) => {
+  return (
+    <Button
+      variant={isActive ? "secondary" : "ghost"}
+      className={`w-full justify-start ${
+        isActive ? "bg-muted hover:bg-muted" : ""
+      }`}
+      asChild
+    >
+      <Link to={href}>
+        {icon}
+        {label}
+      </Link>
+    </Button>
+  );
 };
 
-const Sidebar = ({ children }: SidebarProps) => {
-  const [collapsed, setCollapsed] = useState(false);
+const Sidebar = ({ closeSidebar }: { closeSidebar?: () => void }) => {
   const location = useLocation();
+  const { isMobile } = useMobile();
 
-  const navigationItems = [
-    { 
-      name: "Dashboard", 
-      path: "/", 
-      icon: <BarChart size={20} />,
-      badge: null 
-    },
-    { 
-      name: "Inventory", 
-      path: "/inventory", 
-      icon: <Package size={20} />,
-      badge: "524" 
-    },
-    { 
-      name: "Warehouse", 
-      path: "/warehouse", 
-      icon: <Warehouse size={20} />,
-      badge: null 
-    },
-    { 
-      name: "Suppliers", 
-      path: "/suppliers", 
-      icon: <Users size={20} />,
-      badge: null 
-    },
-    { 
-      name: "Orders", 
-      path: "/orders", 
-      icon: <ShoppingCart size={20} />,
-      badge: "12" 
-    },
-    { 
-      name: "ML Insights", 
-      path: "/insights", 
-      icon: <BarChart size={20} />,
-      badge: "New"
-    },
-    { 
-      name: "Settings", 
-      path: "/settings", 
-      icon: <Settings size={20} />,
-      badge: null 
-    },
-    { 
-      name: "Chat Assistant", 
-      path: "/chatbot", 
-      icon: <MessageCircle size={20} />,
-      badge: null 
-    },
-  ];
+  const isActive = (href: string) => {
+    return location.pathname === href;
+  };
+
+  const handleClick = () => {
+    if (isMobile && closeSidebar) {
+      closeSidebar();
+    }
+  };
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <div 
-        className={cn(
-          "bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-all duration-300 flex flex-col",
-          collapsed ? "w-[70px]" : "w-[240px]"
-        )}
-      >
-        <div className="flex items-center justify-between p-4 border-b border-sidebar-border">
-          {!collapsed && (
-            <h1 className="font-bold text-lg text-white">
-              <span className="text-orange-400">Bharat</span>Stock
-            </h1>
-          )}
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => setCollapsed(!collapsed)}
-            className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ml-auto"
-          >
-            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-          </Button>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto py-4">
-          <ul className="space-y-1 px-2">
-            {navigationItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  to={item.path}
-                  className={cn(
-                    "flex items-center px-3 py-2 rounded-md transition-colors text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-accent group",
-                    location.pathname === item.path && "bg-sidebar-accent text-sidebar-foreground"
-                  )}
-                >
-                  <span className="mr-3">{item.icon}</span>
-                  {!collapsed && (
-                    <span className="flex-1">{item.name}</span>
-                  )}
-                  {!collapsed && item.badge && (
-                    <Badge variant="outline" className="ml-auto text-xs px-1.5 py-0.5 bg-primary/20 text-primary-foreground border-primary/20">
-                      {item.badge}
-                    </Badge>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="p-4 border-t border-sidebar-border">
-          <div className="flex items-center">
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary-foreground font-medium">
-              BS
-            </div>
-            {!collapsed && (
-              <div className="ml-3">
-                <p className="text-sm font-medium">Admin User</p>
-                <p className="text-xs text-sidebar-foreground/70">Admin</p>
-              </div>
-            )}
+    <div className="h-full w-full flex flex-col gap-2 py-2 overflow-hidden">
+      <div className="px-3 py-2">
+        <h2 className="mb-2 px-4 text-lg font-semibold">BharatStock</h2>
+        <div className="space-y-1">
+          <NavItem
+            href="/"
+            label="Dashboard"
+            icon={<Home className="mr-2 h-4 w-4" />}
+            isActive={isActive("/")}
+          />
+          <div className="pl-4 pr-2 py-1 flex items-center text-xs text-muted-foreground">
+            Inventory
+            <ChevronRight className="ml-auto h-4 w-4 opacity-50" />
           </div>
+          <NavItem
+            href="/inventory"
+            label="Inventory"
+            icon={<Package className="mr-2 h-4 w-4" />}
+            isActive={isActive("/inventory")}
+          />
+          <NavItem
+            href="/orders"
+            label="Orders"
+            icon={<Banknote className="mr-2 h-4 w-4" />}
+            isActive={isActive("/orders")}
+          />
+          <NavItem
+            href="/suppliers"
+            label="Suppliers"
+            icon={<Truck className="mr-2 h-4 w-4" />}
+            isActive={isActive("/suppliers")}
+          />
+          <NavItem
+            href="/warehouse"
+            label="Warehouse"
+            icon={<Warehouse className="mr-2 h-4 w-4" />}
+            isActive={isActive("/warehouse")}
+          />
+          
+          <div className="pl-4 pr-2 py-1 flex items-center text-xs text-muted-foreground">
+            Analytics
+            <ChevronRight className="ml-auto h-4 w-4 opacity-50" />
+          </div>
+          <NavItem
+            href="/ml-insights"
+            label="ML Insights"
+            icon={<Brain className="mr-2 h-4 w-4" />}
+            isActive={isActive("/ml-insights")}
+          />
+          <NavItem
+            href="/advanced-analysis"
+            label="Advanced Analysis"
+            icon={<TrendingUp className="mr-2 h-4 w-4" />}
+            isActive={isActive("/advanced-analysis")}
+          />
+          
+          <div className="pl-4 pr-2 py-1 flex items-center text-xs text-muted-foreground">
+            Tools
+            <ChevronRight className="ml-auto h-4 w-4 opacity-50" />
+          </div>
+          <NavItem
+            href="/chatbot"
+            label="AI Assistant"
+            icon={<Bot className="mr-2 h-4 w-4" />}
+            isActive={isActive("/chatbot")}
+          />
+          <NavItem
+            href="/settings"
+            label="Settings"
+            icon={<Settings className="mr-2 h-4 w-4" />}
+            isActive={isActive("/settings")}
+          />
         </div>
       </div>
-
-      <main className="flex-1 overflow-auto">
-        {children}
-      </main>
     </div>
   );
 };
