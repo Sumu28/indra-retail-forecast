@@ -1,20 +1,37 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AreaChart, BarChart, LineChart, PieChart } from "@/components/ui/chart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ArrowUp, ArrowDown, Calendar, BarChart as BarChartIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-const salesData = [
-  { month: "Jan", sales: 45000 },
-  { month: "Feb", sales: 52000 },
-  { month: "Mar", sales: 49000 },
-  { month: "Apr", sales: 63000 },
-  { month: "May", sales: 58000 },
-  { month: "Jun", sales: 71000 },
-];
+// Extended sales data for different time periods
+const salesData = {
+  weekly: [
+    { period: "Week 1", sales: 15000 },
+    { period: "Week 2", sales: 17500 },
+    { period: "Week 3", sales: 14000 },
+    { period: "Week 4", sales: 19500 },
+  ],
+  monthly: [
+    { period: "Jan", sales: 45000 },
+    { period: "Feb", sales: 52000 },
+    { period: "Mar", sales: 49000 },
+    { period: "Apr", sales: 63000 },
+    { period: "May", sales: 58000 },
+    { period: "Jun", sales: 71000 },
+  ],
+  quarterly: [
+    { period: "Q1", sales: 146000 },
+    { period: "Q2", sales: 192000 },
+    { period: "Q3", sales: 210000 },
+    { period: "Q4", sales: 185000 },
+  ]
+};
 
 const inventoryData = [
   { name: "Clothing", value: 35 },
@@ -33,6 +50,22 @@ const recentProducts = [
 ];
 
 const Dashboard = () => {
+  const navigate = useNavigate();
+  const [timeFilter, setTimeFilter] = useState("monthly");
+  const [isAnalyticsDialogOpen, setIsAnalyticsDialogOpen] = useState(false);
+  
+  // Data for the current time filter
+  const currentSalesData = salesData[timeFilter as keyof typeof salesData];
+  
+  const handleAnalyticsClick = () => {
+    setIsAnalyticsDialogOpen(true);
+  };
+  
+  const handleNavigateToChatbot = () => {
+    navigate("/chatbot");
+    setIsAnalyticsDialogOpen(false);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -45,9 +78,9 @@ const Dashboard = () => {
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" className="h-9">
             <Calendar className="mr-2 h-4 w-4" />
-            May 5, 2025
+            May 6, 2025
           </Button>
-          <Button size="sm" className="h-9">
+          <Button size="sm" className="h-9" onClick={handleAnalyticsClick}>
             <BarChartIcon className="mr-2 h-4 w-4" />
             Analytics
           </Button>
@@ -138,21 +171,40 @@ const Dashboard = () => {
             <div>
               <CardTitle>Sales Overview</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Monthly revenue for the current year
+                Revenue for the {timeFilter === "weekly" ? "current month by week" : 
+                                timeFilter === "monthly" ? "current year by month" : "current year by quarter"}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm">Quarterly</Button>
-              <Button variant="outline" size="sm">Monthly</Button>
-              <Button size="sm">Weekly</Button>
+              <Button 
+                variant={timeFilter === "quarterly" ? "default" : "outline"} 
+                size="sm"
+                onClick={() => setTimeFilter("quarterly")}
+              >
+                Quarterly
+              </Button>
+              <Button 
+                variant={timeFilter === "monthly" ? "default" : "outline"} 
+                size="sm"
+                onClick={() => setTimeFilter("monthly")}
+              >
+                Monthly
+              </Button>
+              <Button 
+                variant={timeFilter === "weekly" ? "default" : "outline"} 
+                size="sm"
+                onClick={() => setTimeFilter("weekly")}
+              >
+                Weekly
+              </Button>
             </div>
           </CardHeader>
           <CardContent>
             <AreaChart
               className="h-72"
-              data={salesData}
+              data={currentSalesData}
               categories={["sales"]}
-              index="month"
+              index="period"
               valueFormatter={(value) => `₹${value.toLocaleString()}`}
               colors={["indigo"]}
               yAxisWidth={60}
@@ -386,6 +438,77 @@ const Dashboard = () => {
           </Card>
         </TabsContent>
       </Tabs>
+      
+      {/* Advanced Analytics Dialog */}
+      <Dialog open={isAnalyticsDialogOpen} onOpenChange={setIsAnalyticsDialogOpen}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Advanced Analytics</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="p-4">
+                <CardHeader className="px-0 pt-0">
+                  <CardTitle className="text-lg">Sales Performance</CardTitle>
+                </CardHeader>
+                <CardContent className="px-0 pb-0">
+                  <LineChart
+                    className="h-64"
+                    data={[
+                      { month: "Jan", actual: 45000, target: 43000, lastYear: 40000 },
+                      { month: "Feb", actual: 52000, target: 48000, lastYear: 46000 },
+                      { month: "Mar", actual: 49000, target: 51000, lastYear: 44000 },
+                      { month: "Apr", actual: 63000, target: 54000, lastYear: 50000 },
+                      { month: "May", actual: 58000, target: 56000, lastYear: 52000 },
+                      { month: "Jun", actual: 71000, target: 58000, lastYear: 55000 },
+                    ]}
+                    categories={["actual", "target", "lastYear"]}
+                    index="month"
+                    valueFormatter={(value) => `₹${value.toLocaleString()}`}
+                    colors={["blue", "green", "gray"]}
+                    yAxisWidth={60}
+                  />
+                </CardContent>
+              </Card>
+              
+              <Card className="p-4">
+                <CardHeader className="px-0 pt-0">
+                  <CardTitle className="text-lg">Category Distribution</CardTitle>
+                </CardHeader>
+                <CardContent className="px-0 pb-0">
+                  <PieChart
+                    className="h-64"
+                    data={[
+                      { name: "Online", value: 63 },
+                      { name: "In-store", value: 27 },
+                      { name: "Wholesale", value: 10 },
+                    ]}
+                    category="value"
+                    index="name"
+                    valueFormatter={(value) => `${value}%`}
+                    colors={["blue", "cyan", "indigo"]}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+            
+            <div className="flex justify-between">
+              <Button variant="outline" onClick={() => setIsAnalyticsDialogOpen(false)}>
+                Close
+              </Button>
+              <div className="space-x-2">
+                <Button variant="outline" onClick={() => navigate("/ml-insights")}>
+                  ML Insights
+                </Button>
+                <Button onClick={handleNavigateToChatbot}>
+                  Ask AI Assistant
+                </Button>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

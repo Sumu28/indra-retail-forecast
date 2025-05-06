@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Send, Bot, User, Brain, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { mlModel } from "./ChatbotUtils";
 
 interface Message {
   id: number;
@@ -16,169 +17,6 @@ interface Message {
   confidence?: number;
   intent?: string;
 }
-
-// Knowledge base for responses with context awareness
-const knowledgeBase = {
-  "greeting": [
-    "Hello! I'm your BharatStock AI Assistant. How can I help with your inventory management today?",
-    "Hi there! Welcome to BharatStock. I'm here to assist with inventory, forecasting, or supplier management."
-  ],
-  "inventory_query": [
-    "Based on our ML analysis, your inventory levels are optimal for most categories. However, festival items may need restocking as Diwali approaches.",
-    "Our machine learning model indicates that you have sufficient stock for regular items. Would you like specific inventory metrics or recommendations?"
-  ],
-  "seasonal_query": [
-    "Our ML models predict an 86% increase in sales during the upcoming Diwali season. Consider increasing stock of lights, decorations, gift sets, and traditional clothing.",
-    "Seasonal analysis shows strong correlation between festival periods and increased demand. Our algorithm recommends 35% more inventory for seasonal items."
-  ],
-  "supplier_query": [
-    "You currently have 74 active suppliers. Our ML ranking shows that 12 suppliers are performing below efficiency thresholds. Would you like supplier performance metrics?",
-    "Supplier analysis complete. Based on delivery times and quality metrics, the system recommends reviewing contracts with 5 underperforming vendors."
-  ],
-  "forecast_query": [
-    "Our ML forecasting uses a hybrid model that combines historical sales data, seasonal patterns, festival calendars, and market trends to predict demand with 87% accuracy.",
-    "The latest forecast model has been trained on 3 years of your transaction data plus market indicators. It predicts a 23% growth in Q4 with 87% confidence."
-  ],
-  "analytics_query": [
-    "I can generate custom analytics using our machine learning pipeline. Would you like a sales report, inventory optimization report, or supplier performance analysis?",
-    "Our ML-powered analytics can identify patterns and anomalies in your business data. What specific insights are you looking for today?"
-  ],
-  "unknown": [
-    "I'm not sure I understood that query. As your BharatStock AI assistant, I can provide insights about inventory, sales forecasts, or supplier management. How can I assist you?",
-    "I don't have enough context to answer that effectively. Would you like information about inventory levels, sales forecasts, or supplier management?"
-  ]
-};
-
-// Improved ML model with more structured approach
-const mlModel = {
-  // Enhanced keyword extraction with weighted relevance
-  extractKeywords: (input: string): { keyword: string; relevance: number }[] => {
-    const text = input.toLowerCase();
-    const keywordDictionary = {
-      // Inventory related terms
-      "inventory": ["inventory", "stock", "items", "products", "goods", "supply", "store", "warehouse"],
-      "low_stock": ["low", "insufficient", "running out", "restock", "replenish"],
-      
-      // Supplier related terms
-      "supplier": ["supplier", "vendor", "manufacturer", "distributor", "partner", "supply chain"],
-      "supplier_performance": ["performance", "metrics", "rating", "evaluation", "quality", "delivery"],
-      
-      // Forecasting and ML related terms
-      "forecast": ["forecast", "predict", "projection", "trend", "future", "anticipate", "expect"],
-      "ml": ["ml", "machine learning", "ai", "algorithm", "model", "prediction", "analysis"],
-      
-      // Analytics related terms
-      "analytics": ["analytics", "report", "data", "insights", "statistics", "numbers", "metrics", "kpi"],
-      
-      // Seasonal related terms
-      "seasonal": ["seasonal", "festival", "holiday", "diwali", "christmas", "event", "occasion"],
-      
-      // General terms
-      "greeting": ["hello", "hi", "greetings", "hey", "good morning", "good afternoon", "good evening"],
-    };
-    
-    const results: { keyword: string; relevance: number }[] = [];
-    
-    // Check each category against input
-    Object.entries(keywordDictionary).forEach(([category, synonyms]) => {
-      // Calculate how many synonyms are found in the input
-      const matches = synonyms.filter(word => text.includes(word));
-      if (matches.length > 0) {
-        // Calculate relevance based on number of matches
-        const relevance = Math.min(1.0, matches.length / Math.max(1, synonyms.length * 0.5));
-        results.push({ keyword: category, relevance });
-      }
-    });
-    
-    return results.sort((a, b) => b.relevance - a.relevance);
-  },
-  
-  // Enhanced intent classification using the extracted keywords
-  classifyIntent: (keywordsWithRelevance: { keyword: string; relevance: number }[]): { intent: string; confidence: number } => {
-    if (keywordsWithRelevance.length === 0) {
-      return { intent: "unknown", confidence: 0.2 };
-    }
-    
-    // Intent mappings with associated keyword categories
-    const intentMappings = {
-      "greeting": ["greeting"],
-      "inventory_query": ["inventory", "low_stock"],
-      "supplier_query": ["supplier", "supplier_performance"],
-      "forecast_query": ["forecast", "ml"],
-      "analytics_query": ["analytics"],
-      "seasonal_query": ["seasonal"]
-    };
-    
-    // Calculate highest confidence intent
-    let highestConfidence = 0;
-    let classifiedIntent = "unknown";
-    
-    Object.entries(intentMappings).forEach(([intent, relatedKeywords]) => {
-      // Get all matching keywords for this intent
-      const matchingKeywords = keywordsWithRelevance.filter(k => 
-        relatedKeywords.includes(k.keyword));
-      
-      if (matchingKeywords.length > 0) {
-        // Calculate confidence as average of relevances
-        const intentConfidence = matchingKeywords.reduce(
-          (sum, k) => sum + k.relevance, 0) / matchingKeywords.length;
-        
-        // Apply additional context weighting
-        const adjustedConfidence = intentConfidence * (0.8 + (matchingKeywords.length / relatedKeywords.length) * 0.2);
-        
-        if (adjustedConfidence > highestConfidence) {
-          highestConfidence = adjustedConfidence;
-          classifiedIntent = intent;
-        }
-      }
-    });
-    
-    return { 
-      intent: classifiedIntent, 
-      confidence: Math.min(1.0, highestConfidence) // Ensure confidence is max 1.0
-    };
-  }
-};
-
-// More robust bot response generation with context awareness
-const getBotResponse = (message: string, previousMessages: Message[]): { text: string; intent: string; confidence: number } => {
-  // Extract keywords with relevance
-  const extractedKeywords = mlModel.extractKeywords(message);
-  
-  // Log for debugging
-  console.log("Extracted keywords:", extractedKeywords);
-  
-  // Classify intent
-  const { intent, confidence } = mlModel.classifyIntent(extractedKeywords);
-  
-  // Log for debugging
-  console.log("Classified intent:", intent, "with confidence:", confidence);
-  
-  // Check context from previous messages for better responses
-  let contextualIntent = intent;
-  if (intent === "unknown" && previousMessages.length > 0) {
-    // Try to use previous context if current intent is unclear
-    const recentMessages = previousMessages.slice(-3);
-    const recentIntents = recentMessages
-      .filter(msg => msg.sender === "bot" && msg.intent)
-      .map(msg => msg.intent);
-    
-    if (recentIntents.length > 0) {
-      // Use most recent intent as context
-      contextualIntent = recentIntents[recentIntents.length - 1] || "unknown";
-    }
-  }
-  
-  // Select response from knowledge base
-  const responses = knowledgeBase[contextualIntent as keyof typeof knowledgeBase] || knowledgeBase.unknown;
-  const responseIndex = Math.floor(Math.random() * responses.length);
-  
-  return { 
-    text: responses[responseIndex], 
-    intent: contextualIntent,
-    confidence: confidence 
-  };
-};
 
 const Chatbot = () => {
   const [messages, setMessages] = useState<Message[]>([
@@ -217,10 +55,21 @@ const Chatbot = () => {
     setInputMessage("");
     setIsProcessing(true);
 
+    // Convert messages to format expected by mlModel
+    const messageHistory = messages.map(msg => ({
+      text: msg.text,
+      intent: msg.intent,
+      sender: msg.sender
+    }));
+
     // Simulate ML processing with delay
     setTimeout(() => {
       try {
-        const { text, intent, confidence } = getBotResponse(inputMessage, messages);
+        // Use enhanced ML model for response generation
+        const { text, intent, confidence } = mlModel.generateResponse(
+          inputMessage, 
+          messageHistory
+        );
         
         const botResponse: Message = {
           id: messages.length + 2,

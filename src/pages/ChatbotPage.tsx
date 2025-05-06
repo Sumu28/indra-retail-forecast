@@ -8,9 +8,9 @@ const ChatbotPage = () => {
     <MainLayout>
       <div className="space-y-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Chat Assistant</h1>
+          <h1 className="text-2xl font-bold tracking-tight">AI Chat Assistant</h1>
           <p className="text-muted-foreground">
-            Ask questions about inventory, sales forecasts, or get ML insights
+            Ask questions about inventory, sales forecasts, product trends, or get advanced ML insights
           </p>
         </div>
         <Chatbot />
