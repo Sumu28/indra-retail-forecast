@@ -5,92 +5,58 @@
 
 @layer base {
   :root {
-    --background: 220 100% 99%;
-    --foreground: 224 71.4% 4.1%;
+    --background: 0 0% 10%;
+    --foreground: 20 100% 97%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card: 0 0% 7%;
+    --card-foreground: 20 50% 98%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 20 50% 98%;
 
-    --primary: 226 70% 40%;
-    --primary-foreground: 210 20% 98%;
+    --primary: 20 100% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
+    --secondary: 20 25% 15%;
+    --secondary-foreground: 20 50% 98%;
 
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 20 10% 70%;
 
-    --accent: 220 14.3% 95.9%;
-    --accent-foreground: 220.9 39.3% 11%;
+    --accent: 20 100% 50%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 224 71.4% 40%;
+    --border: 20 30% 20%;
+    --input: 20 30% 20%;
+    --ring: 20 100% 50%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 224 71.4% 15%;
-    --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 225 65% 50%;
-    --sidebar-primary-foreground: 210 20% 98%;
-    --sidebar-accent: 224 71.4% 25%;
-    --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 224 71.4% 20%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
-
-    --card: 224 71.4% 8%;
-    --card-foreground: 210 20% 98%;
-
-    --popover: 224 71.4% 8%;
-    --popover-foreground: 210 20% 98%;
-
-    --primary: 226 70% 50%;
-    --primary-foreground: 210 20% 98%;
-
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
-
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-
-    --accent: 215 27.9% 16.9%;
-    --accent-foreground: 210 20% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 224 71.4% 50%;
-    --sidebar-background: 224 71.4% 8%;
-    --sidebar-foreground: 210 20% 98%;
-    --sidebar-primary: 225 65% 50%;
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 20 50% 98%;
+    --sidebar-primary: 20 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 224 71.4% 15.9%;
-    --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 224 71.4% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 20 50% 15%;
+    --sidebar-accent-foreground: 20 50% 98%;
+    --sidebar-border: 20 50% 15%;
+    --sidebar-ring: 20 100% 50%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border selection:bg-orange-500/10 selection:text-orange-300;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    background-image: 
+      radial-gradient(circle at 80% 10%, rgba(255, 126, 0, 0.08) 0%, transparent 60%),
+      radial-gradient(circle at 20% 90%, rgba(255, 126, 0, 0.06) 0%, transparent 50%);
+    background-attachment: fixed;
   }
 }
 
@@ -101,15 +67,11 @@
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-secondary;
+  @apply bg-black/20;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-primary/50 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary;
+  @apply bg-orange-600/40 rounded-full hover:bg-orange-600/60 transition-colors;
 }
 
 /* Table styles */
@@ -118,18 +80,135 @@
 }
 
 .data-table th {
-  @apply bg-muted px-4 py-3 text-left font-medium text-muted-foreground;
+  @apply bg-black/30 px-4 py-3 text-left font-medium text-orange-200/70;
 }
 
 .data-table td {
-  @apply px-4 py-3 border-b;
+  @apply px-4 py-3 border-b border-orange-500/10;
 }
 
 .data-table tr:hover {
-  @apply bg-muted/50;
+  @apply bg-orange-950/20;
 }
 
 /* Custom dashboard card */
 .dashboard-card {
-  @apply bg-card rounded-lg border shadow-sm hover:shadow transition-all;
+  @apply bg-card rounded-lg border border-orange-500/20 shadow-sm hover:shadow-md transition-all;
+}
+
+/* 3D Futuristic Elements */
+.card-3d {
+  @apply relative overflow-hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 
+              inset 0 1px 0 rgba(255, 126, 0, 0.15), 
+              inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  background: linear-gradient(135deg, rgba(30, 30, 30, 0.5) 0%, rgba(10, 10, 10, 0.9) 100%);
+  backdrop-filter: blur(10px);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.card-3d:before {
+  content: '';
+  @apply absolute inset-0 z-0;
+  background: linear-gradient(45deg, transparent 30%, rgba(255, 126, 0, 0.1) 45%, rgba(255, 126, 0, 0.1) 55%, transparent 70%);
+  filter: blur(5px);
+}
+
+.card-3d:after {
+  content: '';
+  @apply absolute top-0 left-0 right-0 h-px;
+  background: linear-gradient(90deg, transparent, rgba(255, 126, 0, 0.8), transparent);
+  opacity: 0.3;
+}
+
+/* Futuristic Button */
+.btn-futuristic {
+  @apply relative overflow-hidden bg-black/50 border border-orange-500/30 text-orange-400 transition-all duration-300;
+  box-shadow: 0 2px 8px rgba(255, 126, 0, 0.1);
+}
+
+.btn-futuristic:hover {
+  @apply bg-orange-950/70 border-orange-500/50 text-orange-300;
+  box-shadow: 0 4px 16px rgba(255, 126, 0, 0.2), 
+              0 0 4px rgba(255, 126, 0, 0.4), 
+              0 0 1px rgba(255, 126, 0, 0.2) inset;
+}
+
+.btn-futuristic:before {
+  content: '';
+  @apply absolute top-0 left-0 w-full h-full;
+  background: linear-gradient(45deg, transparent 30%, rgba(255, 126, 0, 0.15) 45%, rgba(255, 126, 0, 0.15) 55%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shine 3s infinite;
+}
+
+@keyframes shine {
+  0% { transform: translateX(-100%); }
+  20%, 100% { transform: translateX(100%); }
+}
+
+/* 3D Text Effect */
+.text-3d {
+  color: #ff7e00;
+  text-shadow: 
+    0 1px 0 #cc6500,
+    0 2px 0 #994c00,
+    0 3px 5px rgba(0,0,0,0.5),
+    0 0 10px rgba(255,126,0,0.2);
+}
+
+/* Gradient borders */
+.border-gradient {
+  border: 1px solid transparent;
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  background-image: 
+    linear-gradient(to bottom, #111, #000), 
+    linear-gradient(135deg, rgba(255, 126, 0, 0.8), rgba(255, 63, 0, 0.2), rgba(255, 126, 0, 0));
+}
+
+/* Hologram Effect */
+.hologram {
+  @apply relative;
+}
+
+.hologram:before {
+  content: '';
+  @apply absolute inset-0;
+  background: repeating-linear-gradient(
+    transparent 0%,
+    rgba(255, 126, 0, 0.05) 0.5%,
+    transparent 1%
+  );
+  opacity: 0.3;
+  pointer-events: none;
+  animation: scan 8s linear infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+/* Progress Bar Style */
+.progress-futuristic {
+  @apply h-2 rounded-full overflow-hidden bg-black/40;
+}
+
+.progress-futuristic > div {
+  @apply h-full rounded-full;
+  background: linear-gradient(90deg, #ff7e00, #ffb700);
+  box-shadow: 0 0 10px rgba(255, 126, 0, 0.5);
+}
+
+/* Glowing Effect */
+.glow-orange {
+  box-shadow: 0 0 15px rgba(255, 126, 0, 0.5);
+  animation: pulse 2s infinite alternate;
+}
+
+@keyframes pulse {
+  from { box-shadow: 0 0 10px rgba(255, 126, 0, 0.5); }
+  to { box-shadow: 0 0 20px rgba(255, 126, 0, 0.8); }
 }

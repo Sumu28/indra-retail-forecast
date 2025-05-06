@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import MainLayout from "@/components/layout/MainLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,8 +9,12 @@ import { Progress } from "@/components/ui/progress";
 import { LineChart, BarChart } from "@/components/ui/chart";
 import { ChevronRight, BarChart as BarChartIcon, Search } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const MLInsightsPage = () => {
+  const [isAdvancedAnalysisOpen, setIsAdvancedAnalysisOpen] = useState(false);
+  const [analysisTimePeriod, setAnalysisTimePeriod] = useState("last30");
+
   return (
     <MainLayout>
       <div className="space-y-6">
@@ -22,7 +26,7 @@ const MLInsightsPage = () => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Select defaultValue="last30">
+            <Select defaultValue="last30" value={analysisTimePeriod} onValueChange={setAnalysisTimePeriod}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Select Period" />
               </SelectTrigger>
@@ -33,7 +37,7 @@ const MLInsightsPage = () => {
                 <SelectItem value="last365">Last year</SelectItem>
               </SelectContent>
             </Select>
-            <Button>
+            <Button onClick={() => setIsAdvancedAnalysisOpen(true)}>
               <Search className="mr-2 h-4 w-4" />
               Advanced Analysis
             </Button>
@@ -562,6 +566,133 @@ const MLInsightsPage = () => {
             </div>
           </div>
         </Card>
+        
+        {/* Advanced Analysis Dialog */}
+        <Dialog open={isAdvancedAnalysisOpen} onOpenChange={setIsAdvancedAnalysisOpen}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold">Advanced ML Analysis</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-6">
+                <Card className="p-4 bg-gradient-to-br from-orange-50 to-amber-50 border-orange-100">
+                  <h3 className="text-lg font-medium text-orange-800">Deep Learning Insights</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Neural network predictions based on {analysisTimePeriod === "last7" ? "weekly" : 
+                                                      analysisTimePeriod === "last30" ? "monthly" : 
+                                                      analysisTimePeriod === "last90" ? "quarterly" : "yearly"} data
+                  </p>
+                  <LineChart
+                    className="h-48 mt-4"
+                    data={[
+                      { day: "Mon", actual: 65, predicted: 62 },
+                      { day: "Tue", actual: 58, predicted: 60 },
+                      { day: "Wed", actual: 75, predicted: 72 },
+                      { day: "Thu", actual: 87, predicted: 83 },
+                      { day: "Fri", actual: 92, predicted: 90 },
+                      { day: "Sat", actual: 110, predicted: 105 },
+                      { day: "Sun", actual: 98, predicted: 100 },
+                    ]}
+                    index="day"
+                    categories={["actual", "predicted"]}
+                    colors={["orange", "blue"]}
+                    valueFormatter={(value) => `${value}%`}
+                    yAxisWidth={48}
+                  />
+                </Card>
+
+                <Card className="p-4 bg-gradient-to-br from-gray-800 to-gray-900 text-white border-gray-700">
+                  <h3 className="text-lg font-medium">Stock Prediction Accuracy</h3>
+                  <p className="text-sm opacity-80 mt-1">
+                    Precision matrix for inventory forecasting
+                  </p>
+                  <div className="mt-4 space-y-4">
+                    <div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span>Electronics</span>
+                        <span>94%</span>
+                      </div>
+                      <Progress value={94} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span>Clothing</span>
+                        <span>87%</span>
+                      </div>
+                      <Progress value={87} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span>Home Decor</span>
+                        <span>92%</span>
+                      </div>
+                      <Progress value={92} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span>Beauty</span>
+                        <span>79%</span>
+                      </div>
+                      <Progress value={79} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                    </div>
+                  </div>
+                </Card>
+              </div>
+              
+              <Card className="p-4 border border-orange-200">
+                <h3 className="text-lg font-medium text-orange-800">Cross-Category Pattern Analysis</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  ML-detected relationships between seemingly unrelated product categories
+                </p>
+                <div className="grid grid-cols-2 gap-4 mt-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-lg bg-orange-100 flex items-center justify-center">
+                      <span className="text-orange-600 font-bold text-xl">+76%</span>
+                    </div>
+                    <div>
+                      <p className="font-medium">Electronics + Home Decor</p>
+                      <p className="text-sm text-muted-foreground">Smart home technology purchases</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-lg bg-orange-100 flex items-center justify-center">
+                      <span className="text-orange-600 font-bold text-xl">+68%</span>
+                    </div>
+                    <div>
+                      <p className="font-medium">Beauty + Clothing</p>
+                      <p className="text-sm text-muted-foreground">Fashion-forward consumers</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-lg bg-orange-100 flex items-center justify-center">
+                      <span className="text-orange-600 font-bold text-xl">+54%</span>
+                    </div>
+                    <div>
+                      <p className="font-medium">Kitchen + Fitness</p>
+                      <p className="text-sm text-muted-foreground">Health-conscious shoppers</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-lg bg-orange-100 flex items-center justify-center">
+                      <span className="text-orange-600 font-bold text-xl">+42%</span>
+                    </div>
+                    <div>
+                      <p className="font-medium">Books + Electronics</p>
+                      <p className="text-sm text-muted-foreground">Tech-savvy readers</p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+              
+              <div className="flex justify-end">
+                <Button onClick={() => setIsAdvancedAnalysisOpen(false)}>
+                  Close Analysis
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </MainLayout>
   );
