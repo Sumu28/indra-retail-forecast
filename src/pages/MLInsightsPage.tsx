@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import MainLayout from "@/components/layout/MainLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -613,28 +612,28 @@ const MLInsightsPage = () => {
                         <span>Electronics</span>
                         <span>94%</span>
                       </div>
-                      <Progress value={94} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                      <Progress value={94} className="mt-1 bg-black/20 h-2" />
                     </div>
                     <div>
                       <div className="flex justify-between items-center text-sm">
                         <span>Clothing</span>
                         <span>87%</span>
                       </div>
-                      <Progress value={87} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                      <Progress value={87} className="mt-1 bg-black/20 h-2" />
                     </div>
                     <div>
                       <div className="flex justify-between items-center text-sm">
                         <span>Home Decor</span>
                         <span>92%</span>
                       </div>
-                      <Progress value={92} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                      <Progress value={92} className="mt-1 bg-black/20 h-2" />
                     </div>
                     <div>
                       <div className="flex justify-between items-center text-sm">
                         <span>Beauty</span>
                         <span>79%</span>
                       </div>
-                      <Progress value={79} className="mt-1 bg-black/20 h-2" indicatorClassName="bg-orange-500" />
+                      <Progress value={79} className="mt-1 bg-black/20 h-2" />
                     </div>
                   </div>
                 </Card>

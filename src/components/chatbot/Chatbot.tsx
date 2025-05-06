@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Send, Bot, User, Brain, Sparkles, Bot as BotIcon, MessageSquare, PlusCircle } from "lucide-react";
+import { Send, Bot, User, Brain, Sparkles, Bot as BotIcon, MessageSquare, PlusCircle, BarChart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { mlModel } from "./ChatbotUtils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -189,6 +188,7 @@ const Chatbot = () => {
     }
   }, [messages]);
 
+  // Fix this function to properly provide 2-3 arguments as required
   const calculateSentiment = (recentMessages: Message[]): number => {
     // Simplified sentiment calculation
     const userMessages = recentMessages.filter(msg => msg.sender === "user");
@@ -766,7 +766,7 @@ const Chatbot = () => {
                       conversationContext.topics.includes("forecast") ? (
                         <div className="flex items-start gap-3 p-3 bg-orange-950/20 rounded-md">
                           <div className="rounded-full bg-orange-900/50 p-2">
-                            <BarChartIcon className="h-4 w-4 text-orange-300" />
+                            <BarChart className="h-4 w-4 text-orange-300" />
                           </div>
                           <div>
                             <p className="font-medium text-orange-200">Sales forecast available</p>
