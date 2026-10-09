@@ -1,73 +1,77 @@
-# Welcome to your Lovable project
+# RetailTrend Vista AI
 
-## Project info
+**A smart stock and sales dashboard for small retailers and warehouse operators**
 
-**URL**: https://lovable.dev/projects/2980ed01-f48c-4c27-adbb-102a7a7c3a4a
+Many small shops and warehouses still track stock in notebooks and spreadsheets. That makes it easy to run out of a best-seller, or to sit on stock that never sells, and by the time anyone notices, the sale is gone. RetailTrend is a final-year project that imagines a better way: a clear, modern dashboard that shows what is in stock, what is selling, what is running low, and what to reorder.
 
-## How can I edit this code?
+> Final-year Bachelor of Engineering project, Department of Computer Science and Engineering, Vivekananda Institute of Technology (VKIT), 2024–2025. 
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## What you can do in the app
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/2980ed01-f48c-4c27-adbb-102a7a7c3a4a) and start prompting.
+- **Log in as a user or an admin**, with sign-up and forgotten-password options.
+- **See a dashboard at a glance:** total revenue, number of products, low-stock items, and a sales overview you can switch between weekly, monthly and quarterly views.
+- **Manage inventory:** browse products with SKU, category, quantity, price and supplier, and filter by All, Low Stock, Reorder or Overstock. Each item has a colour-coded status such as Good, Medium or Low.
+- **Manage products:** add, edit and delete items, grouped by category such as Clothing, Festival and Home & Kitchen.
+- **Check stock health:** a stock-level view shows how full each product is and flags items that need reordering.
+- **Review sales:** online versus offline sales, top-performing products and categories, best-selling day and average order value.
+- **Explore the ML Insights area,** with four views: *Sales Predictions*, *Inventory Optimization*, *Festival Impact* and *Advanced Analysis*.
+- **See customer segments** such as premium shoppers, festival shoppers, repeat customers and occasional buyers.
+- **Customise the look:** light, dark or system theme, accent colours, and a compact or comfortable layout.
 
-Changes made via Lovable will be committed automatically to this repo.
 
-**Use your preferred IDE**
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Why it is designed this way
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+The idea behind the project is to move inventory control from *reacting* to *planning ahead*. Instead of finding out an item has run out, the dashboard is meant to warn you earlier and suggest what to do. It is aimed at small and mid-sized businesses in India, where smart inventory tools tend to be expensive or built for large companies, and the sample data is Indian retail: sarees, kurtas, festival items and regional products.
 
-Follow these steps:
+## What the full system is designed to do
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+The project report lays out the complete design for a system that would:
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+1. Take in sales and stock data from barcode scanners, point-of-sale systems, sensors or CSV uploads.
+2. Clean and normalise it.
+3. Forecast demand with time-series models (ARIMA for smaller datasets, LSTM for larger ones).
+4. Send low-stock and overstock alerts, and suggest how much to reorder using simple rules combined with the forecast.
+5. Store everything in a database and show it in charts and reports.
 
-# Step 3: Install the necessary dependencies.
-npm i
+This design is documented in the block diagram, sequence diagram, flowchart and pseudocode in the report.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+## What is actually built *(please edit this section so it is true)*
+
+This is the most important section for anyone reading your repository. Be exact about it.
+
+- **Built:** the web application's interface and screens listed above. It is a front-end built with React and TypeScript.
+- **Sample data:** the figures shown on the dashboards, such as revenue, forecast accuracy and the savings estimate, come from **sample data used to demonstrate the design**, not from a model trained on real retail data. *(If that is wrong, and you really trained ARIMA, XGBoost or BERT models, tell me which and on what data, and I will rewrite this section and the results.)*
+- **Designed but not built:** IoT sensors, live marketplace connections, ERP syncing, email and SMS alerts, and automatic purchase orders. They are described in the report as the design and future scope. *(Edit this list to match what you actually did.)*
+
+## Tech stack
+
+React · TypeScript · Vite · Tailwind CSS · Recharts · Node.js
+
+## Run it yourself
+
+```bash
+git clone https://github.com/Sumu28/<your-repo-name>.git
+cd <your-repo-name>
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Then open the local address that Vite prints in your terminal. *(Check the exact commands against the scripts in `package.json`.)*
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+You need a modern browser and Node.js, and the report suggests at least 4 GB of RAM.
 
-**Use GitHub Codespaces**
+## Where this could go next
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- Connect it to a real backend and database so stock changes save and persist
+- Train and evaluate forecasting models on a real or public retail dataset, and report the actual error
+- Add real alerts by email or SMS
+- Integrate with point-of-sale and e-commerce platforms
+- Add a mobile-friendly layout and multilingual support for regional shopkeepers
 
-## What technologies are used for this project?
+## Authors
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/2980ed01-f48c-4c27-adbb-102a7a7c3a4a) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Sumukha S, Darshan K, Lavanya G k, Kavya K
+Department of Computer Science and Engineering, Vivekananda Institute of Technology
